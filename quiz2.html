@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz 2 — Industrialisation et Confédération</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root { --accent: #1a6b3a; --dark: #1a1a2e; --text: #2d2d3a; --bg: #f8f7f4; --border: #e2e0db; --ok: #1a7a4a; --ok-bg: #edfaf3; --ko: #b83232; --ko-bg: #fdf0f0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Source Serif 4', serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+.header { background: var(--dark); color: white; padding: 2rem; border-bottom: 4px solid var(--accent); }
+.header-inner { max-width: 860px; margin: 0 auto; }
+.tag { background: var(--accent); color: white; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; padding: 0.25rem 0.7rem; border-radius: 3px; margin-bottom: 0.8rem; display: inline-block; }
+.scorebar { background: white; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 50; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+.scorebar-inner { max-width: 860px; margin: 0 auto; padding: 0.6rem 2rem; display: flex; align-items: center; gap: 1rem; }
+.progress { flex: 1; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.4s; }
+.btn { border: none; padding: 0.5rem 1rem; border-radius: 5px; cursor: pointer; font-weight: 600; }
+.btn-corr { background: var(--accent); color: white; }
+.btn-reset { background: var(--dark); color: white; }
+main { max-width: 860px; margin: 0 auto; padding: 2rem; }
+.qcard { background: white; border: 1.5px solid var(--border); border-radius: 10px; padding: 1.5rem; margin-bottom: 1.5rem; }
+.qcard.ok { border-color: var(--ok); background: var(--ok-bg); }
+.qcard.ko { border-color: var(--ko); background: var(--ko-bg); }
+.choices { display: flex; flex-direction: column; gap: 8px; margin-top: 15px; }
+.choice { display: flex; align-items: flex-start; gap: 10px; padding: 12px; border: 1px solid var(--border); border-radius: 6px; background: white; cursor: pointer; text-align: left; font-family: inherit; }
+.choice.selected { border-color: var(--accent); background: #1a6b3a15; border-width: 2px; }
+.choice.correct { background: var(--ok) !important; color: white !important; }
+.choice.wrong { background: var(--ko) !important; color: white !important; }
+.cl { width: 22px; height: 22px; border: 1px solid var(--border); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: bold; flex-shrink: 0; }
+.feedback { margin-top: 12px; font-weight: 600; display: none; }
+.feedback.visible { display: block; }
+.result-box { background: var(--dark); color: white; padding: 2rem; border-radius: 10px; text-align: center; display: none; margin-top: 2rem; }
+</style>
+</head>
+<body>
+<div class="header"><div class="header-inner"><div class="tag">Histoire 4e</div><h1>Quiz 2 — Industrialisation et Confédération</h1></div></div>
+<div class="scorebar"><div class="scorebar-inner"><div>Score: <span id="sv">0</span>/30</div><div class="progress"><div class="progress-fill" id="pf"></div></div><button class="btn btn-corr" onclick="showCorrection()">Correction</button><button class="btn btn-reset" onclick="location.reload()">Nouvel Ordre</button></div></div>
+<main id="quiz-container"></main>
+<div class="result-box" id="result"><h2 id="fs" style="font-size: 3rem; color: var(--accent);">0 / 30</h2><p>Excellent travail de révision !</p></div>
+<script>
+const questions = [
+  { q: "Quelle est la principale source d'énergie de la première phase d'industrialisation (1850-1896) ?", a: ["L'électricité", "Le charbon", "Le pétrole", "Le gaz naturel"], c: 1 },
+  { q: "Quelles sont les deux industries dominantes au début de l'industrialisation au Québec ?", a: ["L'aluminium et la chimie", "Le bois et le textile", "L'automobile et l'aviation", "Les mines et les pâtes et papiers"], c: 1 },
+  { q: "Où se situent principalement les usines lors de la première phase industrielle ?", a: ["En milieu rural près des fermes", "Dans les grandes villes comme Montréal", "Dans le Grand Nord", "Près des mines d'or"], c: 1 },
+  { q: "Qu'est-ce que l'exode rural ?", a: ["Le déplacement des gens vers les campagnes", "Le départ massif des habitants de la campagne vers les villes", "L'arrivée d'immigrants européens", "La colonisation de nouvelles régions"], c: 1 },
+  { q: "Quel groupe social s'enrichit grâce à l'industrialisation ?", a: ["Les ouvriers", "La bourgeoisie d'affaires", "Les agriculteurs", "Les mendiants"], c: 1 },
+  { q: "Pourquoi les agriculteurs canadiens-français émigrent-ils vers les États-Unis ?", a: ["Pour apprendre l'anglais", "Par manque de terres fertiles et pour les emplois dans les usines", "Pour faire la guerre", "Pour devenir cow-boys"], c: 1 },
+  { q: "Quelle région est ouverte à la colonisation pour freiner l'exode vers les États-Unis ?", a: ["Le Saguenay-Lac-Saint-Jean", "La Floride", "Le Texas", "L'Alaska"], c: 0 },
+  { q: "Qu'est-ce que l'ultramontanisme ?", a: ["Un mouvement qui sépare l'Église et l'État", "Un mouvement prônant la supériorité de l'Église sur l'État", "Un parti politique ouvrier", "Une technique agricole"], c: 1 },
+  { q: "Quelle conférence a réuni les colonies pour discuter de l'Union en 1864 ?", a: ["Charlottetown", "Paris", "Londres", "Washington"], c: 0 },
+  { q: "En quelle année l'Acte de l'Amérique du Nord britannique (AANB) entre-t-il en vigueur ?", a: ["1840", "1848", "1867", "1896"], c: 2 },
+  { q: "Quelles sont les quatre provinces fondatrices du Canada en 1867 ?", a: ["Québec, Ontario, Manitoba, BC", "Québec, Ontario, Nouveau-Brunswick, Nouvelle-Écosse", "Québec, Ontario, Terre-Neuve, Alberta", "Montréal, Toronto, Halifax, Fredericton"], c: 1 },
+  { q: "Quel est le type de régime politique instauré par l'AANB ?", a: ["Une république", "Une monarchie constitutionnelle fédérale", "Une dictature", "Une monarchie absolue"], c: 1 },
+  { q: "Selon l'AANB, qui gère l'éducation ?", a: ["Le gouvernement fédéral", "Les provinces", "La Grande-Bretagne", "Les municipalités"], c: 1 },
+  { q: "Quel territoire le Canada achète-t-il à la Compagnie de la Baie d'Hudson en 1869 ?", a: ["L'Alaska", "La Terre de Rupert", "La Louisiane", "Le Labrador"], c: 1 },
+  { q: "Qui est le chef des Métis lors des soulèvements de l'Ouest ?", a: ["Louis Riel", "Honoré Mercier", "Wilfrid Laurier", "John A. Macdonald"], c: 0 },
+  { q: "Quelle province est créée suite au soulèvement de la Rivière Rouge en 1870 ?", a: ["L'Alberta", "Le Manitoba", "La Saskatchewan", "Le Yukon"], c: 1 },
+  { q: "Quel premier ministre lance la 'Politique Nationale' en 1879 ?", a: ["Alexander Mackenzie", "John A. Macdonald", "Wilfrid Laurier", "Robert Borden"], c: 1 },
+  { q: "Quels sont les trois piliers de la Politique Nationale ?", a: ["Armée, Marine, Aviation", "Tarifs douaniers, chemin de fer, immigration", "Santé, Éducation, Transport", "Pétrole, Gaz, Électricité"], c: 1 },
+  { q: "Quel moyen de transport est essentiel à l'unification du Canada d'un océan à l'autre ?", a: ["L'avion", "Le navire à vapeur", "Le chemin de fer (Canadien Pacifique)", "La calèche"], c: 2 },
+  { q: "Quelles étaient les conditions de travail dans les usines au 19e siècle ?", a: ["Excellentes avec 35h/semaine", "Difficiles, dangereuses, longues heures et bas salaires", "Uniquement du travail de bureau", "Télétravail"], c: 1 },
+  { q: "Pourquoi les syndicats ont-ils été créés ?", a: ["Pour organiser des fêtes", "Pour améliorer les conditions de travail et les salaires", "Pour aider les patrons", "Pour fermer les usines"], c: 1 },
+  { q: "Quel mouvement de pensée s'oppose à l'influence de l'Église dans la vie publique ?", a: ["L'ultramontanisme", "L'anticléricalisme", "L'impérialisme", "Le nationalisme"], c: 1 },
+  { q: "Quelle institution gère les hôpitaux et les écoles au Québec au 19e siècle ?", a: ["Le gouvernement", "L'Église catholique", "Les compagnies privées", "L'armée"], c: 1 },
+  { q: "Quel est l'objectif du gouvernement fédéral avec la Loi sur les Indiens de 1876 ?", a: ["Protéger la culture autochtone", "Assimiler les Autochtones", "Donner l'indépendance aux Premières Nations", "Favoriser le bilinguisme"], c: 1 },
+  { q: "Qui est Honoré Mercier ?", a: ["Un premier ministre du Canada", "Un premier ministre du Québec défenseur de l'autonomie provinciale", "Un explorateur", "Un général britannique"], c: 1 },
+  { q: "Que revendique l'autonomie provinciale ?", a: ["Plus de pouvoir pour Ottawa", "Le respect des champs de compétence des provinces", "La fin de la monarchie", "Le rattachement aux USA"], c: 1 },
+  { q: "En 1867, quel est le statut du Canada par rapport à la Grande-Bretagne ?", a: ["Un pays totalement indépendant", "Un Dominion (indépendant au interne, Londres gère l'externe)", "Une colonie sans aucun pouvoir", "Un État américain"], c: 1 },
+  { q: "Quelle industrie profite le plus de la mécanisation de l'agriculture ?", a: ["La production laitière", "La chasse aux phoques", "La pêche à la morue", "La cueillette de baies"], c: 0 },
+  { q: "Comment appelle-t-on le regroupement de travailleurs ?", a: ["Un parti politique", "Un syndicat", "Une ligue sportive", "Une milice"], c: 1 },
+  { q: "Quelle est la conséquence de l'exécution de Louis Riel en 1885 au Québec ?", a: ["Une grande indifférence", "Une vague de nationalisme canadien-français et de colère", "La joie générale", "La fin de l'Église"], c: 1 }
+];
+const container = document.getElementById('quiz-container');
+let isCorr = false;
+questions.forEach((item, index) => {
+  const letters = ['A', 'B', 'C', 'D'];
+  let answersObj = item.a.map((txt, i) => ({ text: txt, correct: i === item.c }));
+  answersObj.sort(() => Math.random() - 0.5);
+  let choicesHtml = answersObj.map((ans, i) => `<button class="choice" data-c="${ans.correct}" data-l="${letters[i]}" onclick="sel(this)"><span class="cl">${letters[i]}</span><span>${ans.text}</span></button>`).join('');
+  const card = document.createElement('div');
+  card.className = 'qcard';
+  card.innerHTML = `<div style="font-weight:bold; color:var(--accent); margin-bottom:8px;">Question ${index+1}</div><p style="font-weight:600;">${item.q}</p><div class="choices">${choicesHtml}</div><div class="feedback"></div>`;
+  container.appendChild(card);
+});
+function sel(btn) { if (isCorr) return; const card = btn.closest('.qcard'); card.querySelectorAll('.choice').forEach(b => b.classList.remove('selected')); btn.classList.add('selected'); }
+function showCorrection() {
+  if (isCorr) return; isCorr = true; let score = 0;
+  document.querySelectorAll('.qcard').forEach(card => {
+    const s = card.querySelector('.choice.selected'), c = card.querySelector('.choice[data-c="true"]'), f = card.querySelector('.feedback');
+    card.querySelectorAll('.choice').forEach(b => b.disabled = true);
+    if (s) {
+      if (s.dataset.c === "true") { score++; card.classList.add('ok'); s.classList.add('correct'); f.innerHTML = "✓ Correct"; f.className = "feedback visible ok"; }
+      else { card.classList.add('ko'); s.classList.add('wrong'); c.classList.add('correct'); f.innerHTML = "✗ Réponse : " + c.dataset.l; f.className = "feedback visible ko"; }
+    } else { card.classList.add('ko'); c.classList.add('correct'); f.innerHTML = "Oubli. Réponse: " + c.dataset.l; f.className = "feedback visible ko"; }
+  });
+  document.getElementById('sv').textContent = score;
+  document.getElementById('pf').style.width = (score / 30 * 100) + '%';
+  document.getElementById('result').style.display = 'block';
+  document.getElementById('fs').textContent = score + " / 30";
+  window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>

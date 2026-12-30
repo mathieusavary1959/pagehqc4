@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz 3 — Wilfrid Laurier et les Nations</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root { --accent: #3a4fa0; --dark: #1a1a2e; --text: #2d2d3a; --bg: #f8f7f4; --border: #e2e0db; --ok: #1a7a4a; --ok-bg: #edfaf3; --ko: #b83232; --ko-bg: #fdf0f0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Source Serif 4', serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+.header { background: var(--dark); color: white; padding: 2rem; border-bottom: 4px solid var(--accent); }
+.header-inner { max-width: 860px; margin: 0 auto; }
+.tag { background: var(--accent); color: white; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; padding: 0.25rem 0.7rem; border-radius: 3px; margin-bottom: 0.8rem; display: inline-block; }
+.scorebar { background: white; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 50; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+.scorebar-inner { max-width: 860px; margin: 0 auto; padding: 0.6rem 2rem; display: flex; align-items: center; gap: 1rem; }
+.progress { flex: 1; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.4s; }
+.btn { border: none; padding: 0.5rem 1rem; border-radius: 5px; cursor: pointer; font-weight: 600; }
+.btn-corr { background: var(--accent); color: white; }
+.btn-reset { background: var(--dark); color: white; }
+main { max-width: 860px; margin: 0 auto; padding: 2rem; }
+.qcard { background: white; border: 1.5px solid var(--border); border-radius: 10px; padding: 1.5rem; margin-bottom: 1.5rem; }
+.qcard.ok { border-color: var(--ok); background: var(--ok-bg); }
+.qcard.ko { border-color: var(--ko); background: var(--ko-bg); }
+.choices { display: flex; flex-direction: column; gap: 8px; margin-top: 15px; }
+.choice { display: flex; align-items: flex-start; gap: 10px; padding: 12px; border: 1px solid var(--border); border-radius: 6px; background: white; cursor: pointer; text-align: left; font-family: inherit; }
+.choice.selected { border-color: var(--accent); background: #3a4fa015; border-width: 2px; }
+.choice.correct { background: var(--ok) !important; color: white !important; }
+.choice.wrong { background: var(--ko) !important; color: white !important; }
+.cl { width: 22px; height: 22px; border: 1px solid var(--border); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: bold; flex-shrink: 0; }
+.feedback { margin-top: 12px; font-weight: 600; display: none; }
+.feedback.visible { display: block; }
+.result-box { background: var(--dark); color: white; padding: 2rem; border-radius: 10px; text-align: center; display: none; margin-top: 2rem; }
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-inner">
+    <div class="tag">Histoire 4e Secondaire</div>
+    <h1>Quiz 3 — Wilfrid Laurier et les Nations (1896-1918)</h1>
+  </div>
+</div>
+
+<div class="scorebar">
+  <div class="scorebar-inner">
+    <div>Score: <span id="sv">0</span>/30</div>
+    <div class="progress"><div class="progress-fill" id="pf"></div></div>
+    <button class="btn btn-corr" onclick="showCorrection()">📋 Correction</button>
+    <button class="btn btn-reset" onclick="location.reload()">↺ Nouvel Ordre</button>
+  </div>
+</div>
+
+<main id="quiz-container"></main>
+
+<div class="result-box" id="result">
+  <h2 id="fs" style="font-size: 3rem; color: #fff;">0 / 30</h2>
+  <p>Analyse terminée. Continue tes efforts !</p>
+</div>
+
+<script>
+const questions = [
+  { q: "Qui est le premier Canadien français à devenir Premier ministre du Canada ?", a: ["Louis-Hippolyte Lafontaine", "Wilfrid Laurier", "Henri Bourassa", "Honoré Mercier"], c: 1 },
+  { q: "Quelle est la principale source d'énergie de la deuxième phase d'industrialisation (1896-1929) ?", a: ["Le charbon", "Le bois", "L'hydroélectricité", "La vapeur"], c: 2 },
+  { q: "Quelle industrie se développe massivement au Québec grâce à l'hydroélectricité ?", a: ["Le textile", "Les pâtes et papiers et l'aluminium", "La chaussure", "L'automobile"], c: 1 },
+  { q: "Dans quelle région du Québec l'industrie des pâtes et papiers explose-t-elle au début du 20e siècle ?", a: ["La Gaspésie", "La Mauricie et le Saguenay", "L'Outaouais uniquement", "Montréal"], c: 1 },
+  { q: "Qu'est-ce que l'impérialisme canadien-anglais ?", a: ["Vouloir que le Canada devienne une république", "Vouloir renforcer les liens avec l'Empire britannique", "Vouloir l'indépendance du Québec", "Vouloir s'unir aux États-Unis"], c: 1 },
+  { q: "Qui est le principal porte-parole du nationalisme canadien-français face à Laurier ?", a: ["John A. Macdonald", "Henri Bourassa", "Robert Borden", "Maurice Duplessis"], c: 1 },
+  { q: "Quelle était la position de Wilfrid Laurier pour apaiser les tensions entre Anglais et Français ?", a: ["Le compromis", "La guerre civile", "L'assimilation forcée", "L'indépendance du Québec"], c: 0 },
+  { q: "Quelle guerre éclate en Afrique du Sud en 1899 et divise le Canada ?", a: ["La guerre des Boers", "La guerre de Crimée", "La guerre des Sept Ans", "La guerre de Corée"], c: 0 },
+  { q: "Comment Laurier règle-t-il la crise de la création d'une marine canadienne en 1910 ?", a: ["Il refuse d'en créer une", "Il crée la Marine royale canadienne pour aider Londres au besoin", "Il achète la marine française", "Il demande aux USA de nous protéger"], c: 1 },
+  { q: "Quel événement déclenche la Première Guerre mondiale en 1914 ?", a: ["L'assassinat de l'archiduc François-Ferdinand", "L'attaque de Pearl Harbor", "Le naufrage du Titanic", "La révolution russe"], c: 0 },
+  { q: "Pourquoi le Canada entre-t-il automatiquement en guerre en 1914 ?", a: ["Parce qu'il a été attaqué", "Parce qu'il est un Dominion de l'Empire britannique", "Parce qu'il veut conquérir l'Allemagne", "Parce qu'il est membre de l'ONU"], c: 1 },
+  { q: "Qu'est-ce que la conscription ?", a: ["Le service militaire volontaire", "L'enrôlement obligatoire des hommes pour la guerre", "La fin de la guerre", "Une taxe sur les armes"], c: 1 },
+  { q: "Quel groupe s'oppose farouchement à la conscription en 1917 ?", a: ["Les impérialistes", "Les Canadiens français", "Les politiciens de l'Ontario", "Les soldats sur le front"], c: 1 },
+  { q: "Quelle loi de 1914 permet au gouvernement de restreindre les libertés individuelles pendant la guerre ?", a: ["La Loi sur les Indiens", "La Loi sur les mesures de guerre", "La Loi sur l'immigration", "La Loi sur la marine"], c: 1 },
+  { q: "Quel nouveau droit est accordé à certaines femmes au niveau fédéral en 1917 ?", a: ["Le droit de propriété", "Le droit de vote", "Le droit de devenir soldat", "Le droit de divorce"], c: 1 },
+  { q: "Quelle région du Canada reçoit le plus d'immigrants sous Laurier pour peupler l'Ouest ?", a: ["Les Maritimes", "Les Prairies", "Le Grand Nord", "La Gaspésie"], c: 1 },
+  { q: "Quelles sont les deux nouvelles provinces créées en 1905 ?", a: ["Manitoba et BC", "Alberta et Saskatchewan", "Terre-Neuve et Labrador", "Yukon et Nunavut"], c: 1 },
+  { q: "Quel journal est fondé par Henri Bourassa en 1910 ?", a: ["La Presse", "Le Devoir", "Le Soleil", "Le Journal de Montréal"], c: 1 },
+  { q: "Comment appelle-t-on le mouvement de pensée prônant le retour à la terre ?", a: ["L'urbanisme", "L'agriculturisme", "Le clérico-nationalisme", "Le capitalisme"], c: 2 },
+  { q: "Quel était le rôle des femmes dans les usines pendant la Première Guerre mondiale ?", a: ["Elles ne travaillaient pas", "Elles ont remplacé les hommes partis au front (munitionnettes)", "Elles étaient uniquement infirmières", "Elles dirigeaient les usines"], c: 1 },
+  { q: "Quel traité met fin à la Première Guerre mondiale en 1919 ?", a: ["Traité de Paris", "Traité de Versailles", "Traité de Gand", "Traité de Londres"], c: 1 },
+  { q: "Quel organisme international est créé après la guerre pour maintenir la paix ?", a: ["L'OTAN", "La Société des Nations (SDN)", "L'ONU", "L'ALENA"], c: 1 },
+  { q: "Quelle est la conséquence économique du blé de l'Ouest sous Laurier ?", a: ["Le Canada devient le grenier du monde", "La faillite des agriculteurs", "Le retour au bois de chauffage", "La famine"], c: 0 },
+  { q: "Quelle était l'attitude du gouvernement Borden face aux 'étrangers ennemis' en 1914 ?", a: ["Il les accueillait à bras ouverts", "Il les enfermait dans des camps d'internement", "Il leur donnait des terres", "Il les forçait à voter"], c: 1 },
+  { q: "Quel mouvement religieux prône l'aide aux pauvres et la justice sociale ?", a: ["L'athéisme", "Le catholicisme social", "L'ultramontanisme", "Le bouddhisme"], c: 1 },
+  { q: "En 1918, à la fin de la guerre, le Canada est-il plus ou moins autonome ?", a: ["Moins autonome", "Plus autonome", "Il est devenu américain", "Il n'y a pas de changement"], c: 1 },
+  { q: "Quel était l'objectif principal de la politique d'immigration de Clifford Sifton ?", a: ["Peupler les villes", "Peupler les terres agricoles de l'Ouest", "Amener des artistes", "Limiter la population"], c: 1 },
+  { q: "Quel type de nationalisme défend Henri Bourassa ?", a: ["Un nationalisme canadien (indépendant de Londres)", "Un nationalisme uniquement québécois", "Un impérialisme britannique", "Un nationalisme américain"], c: 0 },
+  { q: "Pourquoi les impérialistes voulaient-ils aider Londres en 1899 ?", a: ["Pour l'argent", "Par loyauté envers la Couronne britannique", "Pour conquérir l'Afrique", "Par haine des Boers"], c: 1 },
+  { q: "Quel droit les femmes obtiennent-elles au Québec en 1918 ?", a: ["Le droit de vote provincial", "Aucun (elles doivent attendre 1940)", "Le droit de vote fédéral uniquement", "Le droit de travailler"], c: 2 }
+];
+
+const container = document.getElementById('quiz-container');
+let isCorr = false;
+
+questions.forEach((item, index) => {
+  const letters = ['A', 'B', 'C', 'D'];
+  let answersObj = item.a.map((txt, i) => ({ text: txt, correct: i === item.c }));
+  
+  // Mélange aléatoire des réponses
+  answersObj.sort(() => Math.random() - 0.5);
+
+  let choicesHtml = answersObj.map((ans, i) => `
+    <button class="choice" data-c="${ans.correct}" data-l="${letters[i]}" onclick="sel(this)">
+      <span class="cl">${letters[i]}</span>
+      <span>${ans.text}</span>
+    </button>
+  `).join('');
+
+  const card = document.createElement('div');
+  card.className = 'qcard';
+  card.innerHTML = `
+    <div style="font-weight:bold; color:var(--accent); margin-bottom:8px;">Question ${index+1}</div>
+    <p style="font-weight:600;">${item.q}</p>
+    <div class="choices">${choicesHtml}</div>
+    <div class="feedback"></div>
+  `;
+  container.appendChild(card);
+});
+
+function sel(btn) {
+  if (isCorr) return;
+  const card = btn.closest('.qcard');
+  card.querySelectorAll('.choice').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+
+function showCorrection() {
+  if (isCorr) return;
+  isCorr = true;
+  let score = 0;
+  
+  document.querySelectorAll('.qcard').forEach(card => {
+    const s = card.querySelector('.choice.selected');
+    const c = card.querySelector('.choice[data-c="true"]');
+    const f = card.querySelector('.feedback');
+    
+    card.querySelectorAll('.choice').forEach(b => b.disabled = true);
+
+    if (s) {
+      if (s.dataset.c === "true") {
+        score++;
+        card.classList.add('ok');
+        s.classList.add('correct');
+        f.innerHTML = "✓ Correct";
+        f.className = "feedback visible ok";
+      } else {
+        card.classList.add('ko');
+        s.classList.add('wrong');
+        c.classList.add('correct');
+        f.innerHTML = "✗ Réponse : " + c.dataset.l;
+        f.className = "feedback visible ko";
+      }
+    } else {
+      card.classList.add('ko');
+      c.classList.add('correct');
+      f.innerHTML = "Oubli. Réponse: " + c.dataset.l;
+      f.className = "feedback visible ko";
+    }
+  });
+
+  document.getElementById('sv').textContent = score;
+  document.getElementById('pf').style.width = (score / 30 * 100) + '%';
+  document.getElementById('result').style.display = 'block';
+  document.getElementById('fs').textContent = score + " / 30";
+  window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>

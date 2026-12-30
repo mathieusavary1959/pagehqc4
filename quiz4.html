@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz 4 — Entre-deux-guerres et 2e Guerre mondiale</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root { --accent: #8b1a1a; --dark: #1a1a2e; --text: #2d2d3a; --bg: #f8f7f4; --border: #e2e0db; --ok: #1a7a4a; --ok-bg: #edfaf3; --ko: #b83232; --ko-bg: #fdf0f0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Source Serif 4', serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+.header { background: var(--dark); color: white; padding: 2rem; border-bottom: 4px solid var(--accent); }
+.header-inner { max-width: 860px; margin: 0 auto; }
+.tag { background: var(--accent); color: white; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; padding: 0.25rem 0.7rem; border-radius: 3px; margin-bottom: 0.8rem; display: inline-block; }
+.scorebar { background: white; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 50; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+.scorebar-inner { max-width: 860px; margin: 0 auto; padding: 0.6rem 2rem; display: flex; align-items: center; gap: 1rem; }
+.progress { flex: 1; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.4s; }
+.btn { border: none; padding: 0.5rem 1rem; border-radius: 5px; cursor: pointer; font-weight: 600; }
+.btn-corr { background: var(--accent); color: white; }
+.btn-reset { background: var(--dark); color: white; }
+main { max-width: 860px; margin: 0 auto; padding: 2rem; }
+.qcard { background: white; border: 1.5px solid var(--border); border-radius: 10px; padding: 1.5rem; margin-bottom: 1.5rem; }
+.qcard.ok { border-color: var(--ok); background: var(--ok-bg); }
+.qcard.ko { border-color: var(--ko); background: var(--ko-bg); }
+.choices { display: flex; flex-direction: column; gap: 8px; margin-top: 15px; }
+.choice { display: flex; align-items: flex-start; gap: 10px; padding: 12px; border: 1px solid var(--border); border-radius: 6px; background: white; cursor: pointer; text-align: left; font-family: inherit; }
+.choice.selected { border-color: var(--accent); background: #8b1a1a15; border-width: 2px; }
+.choice.correct { background: var(--ok) !important; color: white !important; }
+.choice.wrong { background: var(--ko) !important; color: white !important; }
+.cl { width: 22px; height: 22px; border: 1px solid var(--border); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: bold; flex-shrink: 0; }
+.feedback { margin-top: 12px; font-weight: 600; display: none; }
+.feedback.visible { display: block; }
+.result-box { background: var(--dark); color: white; padding: 2rem; border-radius: 10px; text-align: center; display: none; margin-top: 2rem; }
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-inner">
+    <div class="tag">Histoire 4e Secondaire</div>
+    <h1>Quiz 4 — Entre-deux-guerres et 2e Guerre mondiale (1920-1945)</h1>
+  </div>
+</div>
+
+<div class="scorebar">
+  <div class="scorebar-inner">
+    <div>Score: <span id="sv">0</span>/30</div>
+    <div class="progress"><div class="progress-fill" id="pf"></div></div>
+    <button class="btn btn-corr" onclick="showCorrection()">📋 Correction</button>
+    <button class="btn btn-reset" onclick="location.reload()">↺ Nouvel Ordre</button>
+  </div>
+</div>
+
+<main id="quiz-container"></main>
+
+<div class="result-box" id="result">
+  <h2 id="fs" style="font-size: 3rem; color: #ff4d4d;">0 / 30</h2>
+  <p>Analyse des résultats terminée.</p>
+</div>
+
+<script>
+const questions = [
+  { q: "Quelle période suit immédiatement la fin de la Première Guerre mondiale et précède la Grande Dépression ?", a: ["Les Années folles", "La Crise de conscription", "La Révolution tranquille", "La Grande Noirceur"], c: 0 },
+  { q: "Quel média de masse devient extrêmement populaire dans les années 1920 ?", a: ["La télévision", "L'Internet", "La radio", "Le journal papier uniquement"], c: 2 },
+  { q: "Comment appelle-t-on le mouvement de pensée qui prône la consommation et les loisirs sur le modèle américain ?", a: ["L'Américanisme", "Le Socialisme", "Le Fascisme", "L'Ultramontanisme"], c: 0 },
+  { q: "En quelle année se produit le Krach boursier de New York qui déclenche la Grande Dépression ?", a: ["1914", "1929", "1939", "1945"], c: 1 },
+  { q: "Qu'est-ce que le 'jeudi noir' ?", a: ["Le jour de la déclaration de guerre", "Le jour du krach boursier de 1929", "Le jour de l'élection de Duplessis", "Un jour de congé"], c: 1 },
+  { q: "Quelle est la principale conséquence économique de la Grande Dépression ?", a: ["La richesse pour tous", "Un chômage massif et la pauvreté", "Une augmentation des exportations", "Le plein emploi"], c: 1 },
+  { q: "Quelle mesure le gouvernement prend-il pour aider les chômeurs durant la crise de 1929 ?", a: ["Des voyages gratuits", "Le secours direct (bons d'échange pour nourriture/vêtements)", "Des ordinateurs", "Rien du tout"], c: 1 },
+  { q: "Qu'est-ce que le 'retour à la terre' prôné par l'Église pendant la crise ?", a: ["Envoyer les gens coloniser des régions comme l'Abitibi", "Aller vivre en ville", "Acheter des jardins", "Devenir mineur"], c: 0 },
+  { q: "Quel parti politique québécois est fondé en 1935 en réaction à la crise ?", a: ["Le Parti Libéral", "L'Union nationale", "Le Parti Québécois", "Le Bloc Québécois"], c: 1 },
+  { q: "Qui est le chef de l'Union nationale ?", a: ["Adélard Godbout", "Maurice Duplessis", "Lomer Gouin", "Jean Lesage"], c: 1 },
+  { q: "Quel document de 1931 accorde au Canada sa pleine souveraineté législative (indépendance quasi-totale) ?", a: ["L'AANB", "Le Statut de Westminster", "Le Traité de Versailles", "La Loi sur les mesures de guerre"], c: 1 },
+  { q: "Quelle est la cause principale du déclenchement de la Seconde Guerre mondiale en 1939 ?", a: ["L'invasion de la Pologne par l'Allemagne nazie", "L'attaque de Pearl Harbor", "La révolution russe", "Le crash de 1929"], c: 0 },
+  { q: "Qui est le Premier ministre du Canada durant la Seconde Guerre mondiale ?", a: ["Wilfrid Laurier", "William Lyon Mackenzie King", "John A. Macdonald", "Pierre Elliott Trudeau"], c: 1 },
+  { q: "Quelle promesse Mackenzie King a-t-il faite aux Québécois en 1939 ?", a: ["Qu'il n'y aurait pas de conscription", "Qu'il donnerait l'indépendance au Québec", "Qu'il baisserait les impôts", "Qu'il ne ferait pas la guerre"], c: 0 },
+  { q: "Quel est le résultat du plébiscite (référendum) de 1942 sur la conscription ?", a: ["Le Canada dit NON", "Le Canada anglais dit OUI, le Québec dit NON", "Tout le monde dit OUI", "Tout le monde dit NON"], c: 1 },
+  { q: "Comment appelle-t-on les femmes qui travaillent dans les usines d'armement pendant la guerre ?", a: ["Les munitionnettes", "Les suffragettes", "Les fermières", "Les secrétaires"], c: 0 },
+  { q: "En quelle année les femmes obtiennent-elles le droit de vote provincial au Québec sous Adélard Godbout ?", a: ["1918", "1929", "1940", "1945"], c: 2 },
+  { q: "Quelle institution est créée par Adélard Godbout en 1944 pour nationaliser l'électricité à Montréal ?", a: ["Hydro-Québec", "Loto-Québec", "La SAAQ", "La Caisse de dépôt"], c: 0 },
+  { q: "Qu'est-ce que le rationnement pendant la guerre ?", a: ["Donner de la nourriture gratuite", "Limiter l'achat de certains produits (sucre, beurre, essence) pour l'effort de guerre", "Vendre tout au prix fort", "Une fête militaire"], c: 1 },
+  { q: "Quelle ville québécoise a accueilli deux grandes conférences alliées (Churchill et Roosevelt) ?", a: ["Montréal", "Québec", "Sherbrooke", "Trois-Rivières"], c: 1 },
+  { q: "Qu'est-ce que l'Holocauste ?", a: ["Une bataille navale", "Le génocide de millions de Juifs par les Nazis", "Une arme secrète", "Un traité de paix"], c: 1 },
+  { q: "En quelle année la Seconde Guerre mondiale se termine-t-elle ?", a: ["1918", "1939", "1944", "1945"], c: 3 },
+  { q: "Quelle organisation internationale remplace la Société des Nations en 1945 ?", a: ["L'OTAN", "L'ONU (Organisation des Nations Unies)", "L'ALENA", "L'UNESCO"], c: 1 },
+  { q: "Quel nouveau courant de pensée politique prône une intervention massive de l'État dans l'économie (Keynésianisme) ?", a: ["Le Fascisme", "Le Libéralisme économique classique", "L'État-providence", "L'Anarchisme"], c: 2 },
+  { q: "Quel était le rôle des camps d'internement au Canada pendant la Seconde Guerre mondiale ?", a: ["Accueillir des touristes", "Enfermer des citoyens d'origine japonaise, italienne ou allemande", "Entraîner les soldats", "Aider les pauvres"], c: 1 },
+  { q: "Qui était Camillien Houde ?", a: ["Le maire de Montréal emprisonné pour avoir contesté la conscription", "Un général célèbre", "L'inventeur de la radio", "Un Premier ministre"], c: 0 },
+  { q: "Quel pays a été attaqué à Pearl Harbor, entraînant son entrée en guerre ?", a: ["La France", "Le Canada", "Les États-Unis", "La Chine"], c: 2 },
+  { q: "Quelle loi Godbout a-t-il adoptée pour obliger les enfants à aller à l'école ?", a: ["La Loi sur l'instruction publique obligatoire", "La Loi sur les mesures de guerre", "La Loi du cadenas", "La Loi sur l'immigration"], c: 0 },
+  { q: "Pourquoi les années 1920 sont-elles appelées les 'Années folles' ?", a: ["Car tout le monde était malade", "Car c'était une période de croissance, de fête et de liberté après la guerre", "Car il y avait beaucoup d'hôpitaux psychiatriques", "Car c'était la guerre"], c: 1 },
+  { q: "Quel nouveau droit social fédéral est créé juste à la fin de la guerre en 1945 ?", a: ["L'assurance-automobile", "Les allocations familiales (bébé-bonus)", "L'assurance-maladie", "Les congés payés"], c: 1 }
+];
+
+const container = document.getElementById('quiz-container');
+let isCorr = false;
+
+questions.forEach((item, index) => {
+  const letters = ['A', 'B', 'C', 'D'];
+  let answersObj = item.a.map((txt, i) => ({ text: txt, correct: i === item.c }));
+  
+  // Mélange aléatoire des réponses pour chaque question
+  answersObj.sort(() => Math.random() - 0.5);
+
+  let choicesHtml = answersObj.map((ans, i) => `
+    <button class="choice" data-c="${ans.correct}" data-l="${letters[i]}" onclick="sel(this)">
+      <span class="cl">${letters[i]}</span>
+      <span>${ans.text}</span>
+    </button>
+  `).join('');
+
+  const card = document.createElement('div');
+  card.className = 'qcard';
+  card.innerHTML = `
+    <div style="font-weight:bold; color:var(--accent); margin-bottom:8px;">Question ${index+1}</div>
+    <p style="font-weight:600;">${item.q}</p>
+    <div class="choices">${choicesHtml}</div>
+    <div class="feedback"></div>
+  `;
+  container.appendChild(card);
+});
+
+function sel(btn) {
+  if (isCorr) return;
+  const card = btn.closest('.qcard');
+  card.querySelectorAll('.choice').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+
+function showCorrection() {
+  if (isCorr) return;
+  isCorr = true;
+  let score = 0;
+  
+  document.querySelectorAll('.qcard').forEach(card => {
+    const s = card.querySelector('.choice.selected');
+    const c = card.querySelector('.choice[data-c="true"]');
+    const f = card.querySelector('.feedback');
+    
+    card.querySelectorAll('.choice').forEach(b => b.disabled = true);
+
+    if (s) {
+      if (s.dataset.c === "true") {
+        score++;
+        card.classList.add('ok');
+        s.classList.add('correct');
+        f.innerHTML = "✓ Correct";
+        f.className = "feedback visible ok";
+      } else {
+        card.classList.add('ko');
+        s.classList.add('wrong');
+        c.classList.add('correct');
+        f.innerHTML = "✗ Réponse : " + c.dataset.l;
+        f.className = "feedback visible ko";
+      }
+    } else {
+      card.classList.add('ko');
+      c.classList.add('correct');
+      f.innerHTML = "Oubli. Réponse: " + c.dataset.l;
+      f.className = "feedback visible ko";
+    }
+  });
+
+  document.getElementById('sv').textContent = score;
+  document.getElementById('pf').style.width = (score / 30 * 100) + '%';
+  document.getElementById('result').style.display = 'block';
+  document.getElementById('fs').textContent = score + " / 30";
+  window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>

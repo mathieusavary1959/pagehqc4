@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz 8 — Choix économiques et sociaux</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root { --accent: #1a5080; --dark: #1a1a2e; --text: #2d2d3a; --bg: #f8f7f4; --border: #e2e0db; --ok: #1a7a4a; --ok-bg: #edfaf3; --ko: #b83232; --ko-bg: #fdf0f0; }
+/* ... (CSS identique, changer --accent) ... */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Source Serif 4', serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+.header { background: var(--dark); color: white; padding: 2rem; border-bottom: 4px solid var(--accent); }
+.header-inner { max-width: 860px; margin: 0 auto; }
+.tag { background: var(--accent); color: white; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; padding: 0.25rem 0.7rem; border-radius: 3px; margin-bottom: 0.8rem; display: inline-block; }
+.scorebar { background: white; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 50; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+.scorebar-inner { max-width: 860px; margin: 0 auto; padding: 0.6rem 2rem; display: flex; align-items: center; gap: 1rem; }
+.progress { flex: 1; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.4s; }
+.btn { border: none; padding: 0.5rem 1rem; border-radius: 5px; cursor: pointer; font-weight: 600; }
+.btn-corr { background: var(--accent); color: white; }
+.btn-reset { background: var(--dark); color: white; }
+main { max-width: 860px; margin: 0 auto; padding: 2rem; }
+.qcard { background: white; border: 1.5px solid var(--border); border-radius: 10px; padding: 1.5rem; margin-bottom: 1.5rem; }
+.qcard.ok { border-color: var(--ok); background: var(--ok-bg); }
+.qcard.ko { border-color: var(--ko); background: var(--ko-bg); }
+.choices { display: flex; flex-direction: column; gap: 8px; margin-top: 15px; }
+.choice { display: flex; align-items: flex-start; gap: 10px; padding: 12px; border: 1px solid var(--border); border-radius: 6px; background: white; cursor: pointer; text-align: left; font-family: inherit; }
+.choice.selected { border-color: var(--accent); background: #1a508015; border-width: 2px; }
+.choice.correct { background: var(--ok) !important; color: white !important; }
+.choice.wrong { background: var(--ko) !important; color: white !important; }
+.cl { width: 22px; height: 22px; border: 1px solid var(--border); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: bold; flex-shrink: 0; }
+.feedback { margin-top: 12px; font-weight: 600; display: none; }
+.feedback.visible { display: block; }
+.result-box { background: var(--dark); color: white; padding: 2rem; border-radius: 10px; text-align: center; display: none; margin-top: 2rem; }
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-inner">
+    <div class="tag">Histoire 4e Secondaire</div>
+    <h1>Quiz 8 — Choix économiques et sociaux (1980-Aujourd'hui)</h1>
+  </div>
+</div>
+
+<div class="scorebar">
+  <div class="scorebar-inner">
+    <div>Score: <span id="sv">0</span>/15</div>
+    <div class="progress"><div class="progress-fill" id="pf"></div></div>
+    <button class="btn btn-corr" onclick="showCorrection()">📋 Correction</button>
+    <button class="btn btn-reset" onclick="location.reload()">↺ Nouvel Ordre</button>
+  </div>
+</div>
+
+<main id="quiz-container"></main>
+
+<div class="result-box" id="result">
+  <h2 id="fs" style="font-size: 3rem; color: #1a5080;">0 / 15</h2>
+  <p>Analyse de société terminée.</p>
+</div>
+
+<script>
+const questions = [
+  { q: "Qu'est-ce que l'équité salariale ?", a: ["Donner le même salaire à tout le monde", "À travail égal, salaire égal (surtout entre hommes et femmes)", "Baiser les salaires des patrons", "Une taxe sur les riches"], c: 1 },
+  { q: "En quelle année les centres de la petite enfance (CPE) à 5$ ont-ils été créés ?", a: ["1980", "1997", "2005", "2012"], c: 1 },
+  { q: "Quel est l'objectif principal du Protocole de Kyoto (1997) ?", a: ["Augmenter le commerce", "Réduire les émissions de gaz à effet de serre", "Faire la paix dans le monde", "Coloniser Mars"], c: 1 },
+  { q: "Quelle loi québécoise de 1996 oblige l'équilibre entre les revenus et les dépenses de l'État ?", a: ["La Loi sur l'équité", "La Loi sur le déficit zéro", "La Loi 101", "La Loi sur l'assurance-emploi"], c: 1 },
+  { q: "Comment appelle-t-on le phénomène d'intégration des économies mondiales ?", a: ["La mondialisation", "Le nationalisme", "Le protectionnisme", "La ruralisation"], c: 0 },
+  { q: "Quelle innovation technologique a révolutionné la communication dans les années 1990-2000 ?", a: ["La radio", "Internet", "Le télégraphe", "Le fax"], c: 1 },
+  { q: "Quel est le défi démographique majeur du Québec actuel ?", a: ["Le trop grand nombre d'enfants", "Le vieillissement de la population", "Le manque de nourriture", "L'exode vers l'Europe"], c: 1 },
+  { q: "Qu'est-ce que l'interculturalisme ?", a: ["Le rejet des autres cultures", "Un modèle d'intégration où la culture commune est le français tout en respectant la diversité", "Le multiculturalisme canadien", "La fusion de toutes les religions"], c: 1 },
+  { q: "Quelle commission a traité des demandes de groupes minoritaires au Québec en 2007-2008 ?", a: ["La Commission Parent", "La Commission Bouchard-Taylor (accommodements raisonnables)", "La Commission Gomery", "La Commission Bastarache"], c: 1 },
+  { q: "Quel événement étudiant massif a eu lieu au Québec en 2012 ?", a: ["Le Printemps érable", "L'Expo 67", "La grève de l'amiante", "Le défilé de la St-Jean"], c: 0 },
+  { q: "En quelle année l'assurance-médicaments est-elle devenue obligatoire au Québec ?", a: ["1970", "1980", "1997", "2010"], c: 2 },
+  { q: "Quel secteur de l'économie québécoise est en forte croissance à Montréal ?", a: ["Les mines", "Les technologies de l'information et l'IA", "L'agriculture", "Le textile"], c: 1 },
+  { q: "Quel est le but des mesures de 'développement durable' ?", a: ["Faire durer les usines", "Concilier économie, environnement et social pour le futur", "Empêcher le progrès", "Construire plus de routes"], c: 1 },
+  { q: "Quel est le rôle de la Charte québécoise des droits et libertés de la personne (1975) ?", a: ["Donner des contraventions", "Protéger les citoyens contre la discrimination", "Gérer les élections", "Taxer les entreprises"], c: 1 },
+  { q: "Quelle loi de 2019 porte sur la laïcité de l'État au Québec ?", a: ["La Loi 101", "La Loi 21", "La Loi 22", "La Loi 15"], c: 1 }
+];
+
+// ... (Logique JS identique) ...
+const container = document.getElementById('quiz-container');
+let isCorr = false;
+questions.forEach((item, index) => {
+  const letters = ['A', 'B', 'C', 'D'];
+  let ansObj = item.a.map((txt, i) => ({ text: txt, correct: i === item.c }));
+  ansObj.sort(() => Math.random() - 0.5);
+  let choicesHtml = ansObj.map((ans, i) => `<button class="choice" data-c="${ans.correct}" data-l="${letters[i]}" onclick="sel(this)"><span class="cl">${letters[i]}</span><span>${ans.text}</span></button>`).join('');
+  const card = document.createElement('div'); card.className = 'qcard';
+  card.innerHTML = `<div style="font-weight:bold; color:var(--accent); margin-bottom:8px;">Question ${index+1}</div><p style="font-weight:600;">${item.q}</p><div class="choices">${choicesHtml}</div><div class="feedback"></div>`;
+  container.appendChild(card);
+});
+function sel(btn) { if (isCorr) return; btn.closest('.qcard').querySelectorAll('.choice').forEach(b => b.classList.remove('selected')); btn.classList.add('selected'); }
+function showCorrection() {
+  if (isCorr) return; isCorr = true; let score = 0;
+  document.querySelectorAll('.qcard').forEach(card => {
+    const s = card.querySelector('.choice.selected'), c = card.querySelector('.choice[data-c="true"]'), f = card.querySelector('.feedback');
+    card.querySelectorAll('.choice').forEach(b => b.disabled = true);
+    if (s) { if (s.dataset.c === "true") { score++; card.classList.add('ok'); s.classList.add('correct'); f.innerHTML = "✓ Correct"; f.className = "feedback visible ok"; } else { card.classList.add('ko'); s.classList.add('wrong'); c.classList.add('correct'); f.innerHTML = "✗ Réponse : " + c.dataset.l; f.className = "feedback visible ko"; } }
+    else { card.classList.add('ko'); c.classList.add('correct'); f.innerHTML = "Oubli. Réponse: " + c.dataset.l; f.className = "feedback visible ko"; }
+  });
+  document.getElementById('sv').textContent = score; document.getElementById('pf').style.width = (score / 15 * 100) + '%';
+  document.getElementById('result').style.display = 'block'; document.getElementById('fs').textContent = score + " / 15";
+  window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>

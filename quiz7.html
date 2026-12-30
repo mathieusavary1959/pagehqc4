@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz 7 — Les choix politiques du Québec</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root { --accent: #b07a00; --dark: #1a1a2e; --text: #2d2d3a; --bg: #f8f7f4; --border: #e2e0db; --ok: #1a7a4a; --ok-bg: #edfaf3; --ko: #b83232; --ko-bg: #fdf0f0; }
+/* ... (Même CSS que ci-dessus, changer juste --accent) ... */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Source Serif 4', serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+.header { background: var(--dark); color: white; padding: 2rem; border-bottom: 4px solid var(--accent); }
+.header-inner { max-width: 860px; margin: 0 auto; }
+.tag { background: var(--accent); color: white; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; padding: 0.25rem 0.7rem; border-radius: 3px; margin-bottom: 0.8rem; display: inline-block; }
+.scorebar { background: white; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 50; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+.scorebar-inner { max-width: 860px; margin: 0 auto; padding: 0.6rem 2rem; display: flex; align-items: center; gap: 1rem; }
+.progress { flex: 1; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.4s; }
+.btn { border: none; padding: 0.5rem 1rem; border-radius: 5px; cursor: pointer; font-weight: 600; }
+.btn-corr { background: var(--accent); color: white; }
+.btn-reset { background: var(--dark); color: white; }
+main { max-width: 860px; margin: 0 auto; padding: 2rem; }
+.qcard { background: white; border: 1.5px solid var(--border); border-radius: 10px; padding: 1.5rem; margin-bottom: 1.5rem; }
+.qcard.ok { border-color: var(--ok); background: var(--ok-bg); }
+.qcard.ko { border-color: var(--ko); background: var(--ko-bg); }
+.choices { display: flex; flex-direction: column; gap: 8px; margin-top: 15px; }
+.choice { display: flex; align-items: flex-start; gap: 10px; padding: 12px; border: 1px solid var(--border); border-radius: 6px; background: white; cursor: pointer; text-align: left; font-family: inherit; }
+.choice.selected { border-color: var(--accent); background: #b07a0015; border-width: 2px; }
+.choice.correct { background: var(--ok) !important; color: white !important; }
+.choice.wrong { background: var(--ko) !important; color: white !important; }
+.cl { width: 22px; height: 22px; border: 1px solid var(--border); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: bold; flex-shrink: 0; }
+.feedback { margin-top: 12px; font-weight: 600; display: none; }
+.feedback.visible { display: block; }
+.result-box { background: var(--dark); color: white; padding: 2rem; border-radius: 10px; text-align: center; display: none; margin-top: 2rem; }
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-inner">
+    <div class="tag">Histoire 4e Secondaire</div>
+    <h1>Quiz 7 — Choix politiques (1980-Aujourd'hui)</h1>
+  </div>
+</div>
+
+<div class="scorebar">
+  <div class="scorebar-inner">
+    <div>Score: <span id="sv">0</span>/15</div>
+    <div class="progress"><div class="progress-fill" id="pf"></div></div>
+    <button class="btn btn-corr" onclick="showCorrection()">📋 Correction</button>
+    <button class="btn btn-reset" onclick="location.reload()">↺ Nouvel Ordre</button>
+  </div>
+</div>
+
+<main id="quiz-container"></main>
+
+<div class="result-box" id="result">
+  <h2 id="fs" style="font-size: 3rem; color: #b07a00;">0 / 15</h2>
+  <p>Politique terminée.</p>
+</div>
+
+<script>
+const questions = [
+  { q: "Quel est le résultat du référendum sur la souveraineté-association en 1980 ?", a: ["Le OUI l'emporte à 60%", "Le NON l'emporte à 59,6%", "C'est une égalité parfaite", "Le Québec devient indépendant"], c: 1 },
+  { q: "Qui est le Premier ministre du Canada qui procède au rapatriement de la Constitution en 1982 ?", a: ["Brian Mulroney", "Pierre Elliott Trudeau", "Jean Chrétien", "Stephen Harper"], c: 1 },
+  { q: "Pourquoi le Québec n'a-t-il pas signé la Constitution de 1982 ?", a: ["Parce qu'il l'avait oubliée", "Parce qu'il perdait son droit de veto et que ses demandes n'étaient pas satisfaites", "Parce que René Lévesque était en vacances", "Parce que le texte était en anglais seulement"], c: 1 },
+  { q: "Quel accord de 1987 visait à faire réintégrer le Québec dans la Constitution ?", a: ["L'Accord du Lac Meech", "L'Accord d'Charlottetown", "Le Traité de libre-échange", "L'Accord de Kelowna"], c: 0 },
+  { q: "Quel parti politique fédéral est né de l'échec de l'Accord du Lac Meech ?", a: ["Le Parti Libéral", "Le Bloc Québécois", "Le Parti Conservateur", "Le NPD"], c: 1 },
+  { q: "Quel est le résultat du référendum de 1995 sur la souveraineté ?", a: ["Le OUI l'emporte", "Le NON l'emporte de justesse (50,6%)", "Le NON l'emporte largement", "Le vote est annulé"], c: 1 },
+  { q: "Quelle loi fédérale de 2000 vise à encadrer les futurs référendums ?", a: ["La Loi sur la clarté référendaire", "La Loi 101", "La Loi sur les langues officielles", "Le Code criminel"], c: 0 },
+  { q: "Qu'est-ce que le néolibéralisme apparu dans les années 1980 ?", a: ["Un retour au pouvoir de l'Église", "Un courant prônant la réduction du rôle de l'État et la privatisation", "Une augmentation massive des taxes", "Un système communiste"], c: 1 },
+  { q: "En quelle année l'ALENA (Accord de libre-échange nord-américain) est-il entré en vigueur ?", a: ["1980", "1988", "1994", "2000"], c: 2 },
+  { q: "Quel accord historique a été signé en 2002 avec les nations autochtones par Bernard Landry ?", a: ["L'Accord du Lac Meech", "La Paix des Braves", "Le Traité de Montréal", "L'Entente de Québec"], c: 1 },
+  { q: "Quel parti politique fédéral Lucien Bouchard dirigeait-il avant de devenir Premier ministre du Québec ?", a: ["Le Parti Libéral", "Le Bloc Québécois", "Le Parti Conservateur", "Le PQ"], c: 1 },
+  { q: "Quel concept politique prône l'égalité et la coopération entre les peuples sans séparation ?", a: ["Le Souverainisme", "Le Fédéralisme", "L'Anarchisme", "Le Marxisme"], c: 1 },
+  { q: "Quelle commission a enquêté sur les relations entre les corps policiers et les Autochtones ?", a: ["La Commission Viens", "La Commission Bouchard-Taylor", "La Commission Parent", "La Commission Gomery"], c: 0 },
+  { q: "En quelle année le Canada a-t-il officiellement rapatrié sa Constitution ?", a: ["1867", "1931", "1982", "1995"], c: 2 },
+  { q: "Quelle est la 'nuit des longs couteaux' ?", a: ["Une bataille historique", "La nuit où Trudeau a négocié la constitution sans René Lévesque", "Une fête médiévale", "Le début de la 2e Guerre mondiale"], c: 1 }
+];
+
+// ... (Logique JS identique) ...
+const container = document.getElementById('quiz-container');
+let isCorr = false;
+questions.forEach((item, index) => {
+  const letters = ['A', 'B', 'C', 'D'];
+  let ansObj = item.a.map((txt, i) => ({ text: txt, correct: i === item.c }));
+  ansObj.sort(() => Math.random() - 0.5);
+  let choicesHtml = ansObj.map((ans, i) => `<button class="choice" data-c="${ans.correct}" data-l="${letters[i]}" onclick="sel(this)"><span class="cl">${letters[i]}</span><span>${ans.text}</span></button>`).join('');
+  const card = document.createElement('div'); card.className = 'qcard';
+  card.innerHTML = `<div style="font-weight:bold; color:var(--accent); margin-bottom:8px;">Question ${index+1}</div><p style="font-weight:600;">${item.q}</p><div class="choices">${choicesHtml}</div><div class="feedback"></div>`;
+  container.appendChild(card);
+});
+function sel(btn) { if (isCorr) return; btn.closest('.qcard').querySelectorAll('.choice').forEach(b => b.classList.remove('selected')); btn.classList.add('selected'); }
+function showCorrection() {
+  if (isCorr) return; isCorr = true; let score = 0;
+  document.querySelectorAll('.qcard').forEach(card => {
+    const s = card.querySelector('.choice.selected'), c = card.querySelector('.choice[data-c="true"]'), f = card.querySelector('.feedback');
+    card.querySelectorAll('.choice').forEach(b => b.disabled = true);
+    if (s) { if (s.dataset.c === "true") { score++; card.classList.add('ok'); s.classList.add('correct'); f.innerHTML = "✓ Correct"; f.className = "feedback visible ok"; } else { card.classList.add('ko'); s.classList.add('wrong'); c.classList.add('correct'); f.innerHTML = "✗ Réponse : " + c.dataset.l; f.className = "feedback visible ko"; } }
+    else { card.classList.add('ko'); c.classList.add('correct'); f.innerHTML = "Oubli. Réponse: " + c.dataset.l; f.className = "feedback visible ko"; }
+  });
+  document.getElementById('sv').textContent = score; document.getElementById('pf').style.width = (score / 15 * 100) + '%';
+  document.getElementById('result').style.display = 'block'; document.getElementById('fs').textContent = score + " / 15";
+  window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>

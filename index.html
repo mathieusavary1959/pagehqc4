@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HQC4 | Plateforme Histoire</title>
+    <meta name="description" content="Plateforme Histoire du Québec et du Canada, secondaire 4 : notes de cours, corrigés, lexique, schémas, capsules vidéo, podcasts et quiz de révision.">
+    <meta name="theme-color" content="#050505">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23050505'/%3E%3Ctext x='32' y='43' font-family='Arial' font-size='26' font-weight='900' fill='%23E50914' text-anchor='middle'%3EH4%3C/text%3E%3C/svg%3E">
+    <meta property="og:title" content="HQC4 | Plateforme Histoire">
+    <meta property="og:description" content="Notes de cours, corrigés, lexique, capsules vidéo, podcasts et quiz de révision pour Histoire du Québec et du Canada, secondaire 4.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://pagehqc4.netlify.app/">
+    <meta property="og:image" content="https://pagehqc4.netlify.app/fond.jpeg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Work+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --n-red: #E50914;
+            --n-black: #050505;
+            --n-grey: #141414;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--n-black);
+            font-family: 'Work Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            color: white;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* NAVIGATION */
+        nav {
+            height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 4%;
+            position: fixed;
+            width: 100%;
+            z-index: 1000;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.9) 0%, transparent 100%);
+        }
+
+        .logo { color: var(--n-red); font-family: 'Bebas Neue', 'Helvetica Neue', sans-serif; font-size: 3rem; text-decoration: none; letter-spacing: 2px; }
+        .logo span { color: white; }
+
+        .digital-clock {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: white;
+            text-shadow: 0 0 15px rgba(229, 9, 20, 0.5);
+            letter-spacing: 1px;
+        }
+
+        .badge-recup {
+            border: 2px solid var(--n-red);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 900;
+            text-transform: uppercase;
+            animation: pulse-red 1.5s infinite ease-in-out;
+        }
+
+        @keyframes pulse-red {
+            0% { box-shadow: 0 0 0 0 rgba(229, 9, 20, 0.7); border-color: var(--n-red); background-color: rgba(178, 7, 16, 0.2); }
+            50% { box-shadow: 0 0 25px 8px rgba(229, 9, 20, 0.6); border-color: #ff4d4d; background-color: rgba(229, 9, 20, 0.5); }
+            100% { box-shadow: 0 0 0 0 rgba(229, 9, 20, 0); border-color: var(--n-red); background-color: rgba(178, 7, 16, 0.2); }
+        }
+
+        /* HERO SECTION */
+        .hero {
+            position: relative;
+            height: 45vh;
+            display: flex;
+            align-items: center;
+            padding: 0 4%;
+        }
+        .hero::before {
+            content: "";
+            position: absolute; inset: 0;
+            background: url('fond.jpeg') center/cover no-repeat;
+            opacity: 0.5;
+            z-index: 1;
+        }
+        .hero-overlay {
+            position: absolute; inset: 0;
+            background: linear-gradient(to top, var(--n-black) 5%, transparent 100%);
+            z-index: 2;
+        }
+        .hero-content { position: relative; z-index: 10; animation: entree-hero 0.9s ease-out 0.15s both; }
+        .hero-title { font-family: 'Bebas Neue', 'Helvetica Neue', sans-serif; font-size: clamp(3.8rem, 10vw, 7rem); text-transform: uppercase; letter-spacing: 3px; }
+        .hero-title span { color: var(--n-red); }
+
+        /* GRILLES */
+        .main-container { padding: 0 4% 100px; margin-top: -60px; position: relative; z-index: 20; }
+        .row-title { font-family: 'Bebas Neue', 'Helvetica Neue', sans-serif; font-size: 2.4rem; letter-spacing: 2px; margin: 60px 0 20px 0; padding-left: 15px; border-left: 6px solid var(--n-red); text-transform: uppercase; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+        .netflix-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 25px; }
+        .netflix-grid:nth-of-type(even) { background: rgba(255, 255, 255, 0.035); border-radius: 14px; }
+
+        /* EFFET VITRÉ ET NÉON */
+        .card {
+            position: relative;
+            aspect-ratio: 16/9;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            text-decoration: none;
+            color: white;
+            display: block;
+            cursor: pointer;
+        }
+
+        .card::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 50%, rgba(255,255,255,0.05) 100%);
+            z-index: 4;
+            pointer-events: none;
+        }
+
+        .card:hover { 
+            transform: translateY(-8px) scale(1.07); 
+            z-index: 30; 
+            border-color: #ff3c47;
+            box-shadow: 0 30px 60px -15px rgba(229, 9, 20, 0.95), 0 0 34px rgba(229, 9, 20, 0.45);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .card-img { width: 100%; height: 100%; background-size: cover; background-position: center; filter: brightness(0.7); transition: transform 0.5s ease, filter 0.4s; }
+        .card:hover .card-img { filter: brightness(1.05); transform: scale(1.12); }
+        .aide-img { background-size: contain !important; background-repeat: no-repeat !important; background-color: rgba(15, 15, 15, 0.5); }
+        
+        .card-details { position: absolute; bottom: 0; width: 100%; padding: 14px; background: linear-gradient(to top, rgba(0,0,0,0.96) 0%, rgba(0,0,0,0.78) 55%, transparent); z-index: 5; }
+        .card-title { font-weight: 700; font-size: 1.05rem; line-height: 1.25; }
+
+        /* PIN SCREEN */
+        #pin-screen {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.92); z-index: 9999;
+            display: none; align-items: center; justify-content: center; backdrop-filter: blur(15px);
+        }
+        .pin-container {
+            text-align: center; background: #000; padding: 40px; border-radius: 20px;
+            border: 2px solid var(--n-red); width: 340px;
+        }
+        .pin-inputs { display: flex; gap: 12px; justify-content: center; margin-bottom: 30px; }
+        .pin-inputs input {
+            width: 42px; height: 65px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px; color: var(--n-red); font-size: 2.5rem; text-align: center; -webkit-text-security: disc;
+        }
+
+        audio { width: 100%; height: 26px; margin-top: 8px; filter: invert(100%) opacity(0.6); }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        .shake { animation: shake 0.4s ease-in-out; }
+
+        /* ENTRÉES, RÉVÉLATIONS AU DÉFILEMENT, BARRE QUI RÉAGIT */
+        @keyframes entree-hero { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes entree-nav { from { opacity: 0; transform: translateY(-18px); } to { opacity: 1; transform: translateY(0); } }
+        nav { animation: entree-nav 0.8s ease-out both; transition: background 0.35s ease, box-shadow 0.35s ease; }
+        nav.defile { background: rgba(5, 5, 5, 0.97); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6); }
+        .a-reveler { opacity: 0; transform: translateY(26px); }
+        .a-reveler.visible { opacity: 1; transform: translateY(0); transition: opacity 0.55s ease, transform 0.55s ease; }
+        .row-title .compte { font-size: 1.05rem; letter-spacing: 2px; color: rgba(255, 255, 255, 0.8); white-space: nowrap; }
+
+        /* PODCASTS : bouton de lecture central, progression propre */
+        button, input { font-family: 'Work Sans', 'Helvetica Neue', sans-serif; }
+        .card.podcast audio { display: none; }
+        .btn-lecture { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -58%); width: 64px; height: 64px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.85); background: rgba(229, 9, 20, 0.92); cursor: pointer; z-index: 6; transition: transform 0.25s ease, background 0.25s ease; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55); }
+        .btn-lecture:hover { transform: translate(-50%, -58%) scale(1.1); background: rgba(229, 9, 20, 1); }
+        .btn-lecture::before { content: ""; position: absolute; top: 50%; left: 55%; transform: translate(-50%, -50%); border-style: solid; border-width: 11px 0 11px 18px; border-color: transparent transparent transparent #fff; }
+        .card.podcast.en-lecture .btn-lecture::before { left: 37%; border: none; width: 7px; height: 22px; background: #fff; }
+        .card.podcast.en-lecture .btn-lecture::after { content: ""; position: absolute; top: 50%; left: 63%; width: 7px; height: 22px; background: #fff; transform: translate(-50%, -50%); }
+        .progression { margin-top: 8px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.25); cursor: pointer; overflow: hidden; }
+        .progression-remplie { height: 100%; width: 0%; background: var(--n-red); }
+        .temps { margin-top: 5px; font-size: 0.78rem; letter-spacing: 1px; color: rgba(255, 255, 255, 0.85); }
+        /* PETITS ÉCRANS : la barre du haut et la fenêtre du code respirent */
+        @media (max-width: 768px) {
+            nav { height: 72px; padding: 0 3%; }
+            .logo { font-size: 2.1rem; }
+            .digital-clock { display: none; }
+            .badge-recup { font-size: 0.68rem; padding: 6px 10px; text-align: center; }
+            .hero { height: 34vh; }
+            .pin-container { width: min(340px, 92vw); padding: 28px 16px; }
+            .pin-inputs input { width: 38px; height: 58px; font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="pin-screen">
+        <div class="pin-container" id="pin-box">
+            <h2 style="margin-bottom:20px">Accès sécurisé</h2>
+            <div class="pin-inputs">
+                <input type="password" maxlength="1" class="pin-digit" autocomplete="off" inputmode="numeric">
+                <input type="password" maxlength="1" class="pin-digit" autocomplete="off" inputmode="numeric">
+                <input type="password" maxlength="1" class="pin-digit" autocomplete="off" inputmode="numeric">
+                <input type="password" maxlength="1" class="pin-digit" autocomplete="off" inputmode="numeric">
+                <input type="password" maxlength="1" class="pin-digit" autocomplete="off" inputmode="numeric">
+                <input type="password" maxlength="1" class="pin-digit" autocomplete="off" inputmode="numeric">
+            </div>
+            <button onclick="closePin()" style="background:none; border:none; color:#666; cursor:pointer; margin-top: 10px;">Annuler</button>
+        </div>
+    </div>
+
+    <nav>
+        <a href="#" class="logo">HQC4<span>+</span></a>
+        <div id="clock" class="digital-clock">00:00:00</div>
+        <div class="badge-recup">Récupération Jour 7</div>
+    </nav>
+
+    <header class="hero">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <h1 class="hero-title">L'HISTOIRE DU <span>QUÉBEC</span></h1>
+        </div>
+    </header>
+
+    <div class="main-container">
+        
+        <h2 class="row-title">Accès Rapide</h2>
+        <div class="netflix-grid">
+            <div class="card" onclick="openPin('https://mozaikportail.ca/')">
+                <div class="card-img" style="background-image: url('mozaikportail.png');"></div>
+                <div class="card-details"><div class="card-title">Mozaïk Portail 🔒</div></div>
+            </div>
+            <div class="card" onclick="openPin('https://mathieusavary1959.github.io/hqc4/')">
+                <div class="card-img" style="background-image: url('bonus.jpg');"></div>
+                <div class="card-details"><div class="card-title">Bonus 🔒</div></div>
+            </div>
+            <div class="card" onclick="openPin('https://eloquent-mochi-eab7fa.netlify.app/')">
+                <div class="card-img" style="background-image: url('simulateur.jpg');"></div>
+                <div class="card-details"><div class="card-title">Simulateur de notes 🔒</div></div>
+            </div>
+            <a href="https://mathieusavary1959.github.io/hqc4/biblio.html" class="card" target="_blank">
+                <div class="card-img" style="background-image: url('bibliohistoire.jpg');"></div>
+                <div class="card-details"><div class="card-title">Biblio+ Histoire</div></div>
+            </a>
+            <a href="https://www.google.ca" class="card" target="_blank">
+                <div class="card-img" style="background-image: url('google.png');"></div>
+                <div class="card-details"><div class="card-title">Accès Google</div></div>
+            </a>
+        </div>
+
+        <h2 class="row-title">Notes de cours</h2>
+        <div class="netflix-grid">
+            <a href="cahier 1840-1896 version 2.pdf" class="card" target="_blank"><div class="card-img" style="background-image: url('dossier1.jpg');"></div><div class="card-details"><div class="card-title">Cahier 1840-1896</div></div></a>
+            <a href="1896 - 1945.pdf" class="card" target="_blank"><div class="card-img" style="background-image: url('dossier2.jpg');"></div><div class="card-details"><div class="card-title">Cahier 1896 - 1945</div></div></a>
+            <a href="1945 - 1980.pdf" class="card" target="_blank"><div class="card-img" style="background-image: url('dossier3.jpg');"></div><div class="card-details"><div class="card-title">Cahier 1945 - 1980</div></div></a>
+            <a href="1980 à nos jours_merged.pdf" class="card" target="_blank"><div class="card-img" style="background-image: url('dossier4.jpg');"></div><div class="card-details"><div class="card-title">Cahier 1980 à nos jours</div></div></a>
+        </div>
+
+        <h2 class="row-title">Corrigé du cahier bleu</h2>
+        <div class="netflix-grid">
+            <a href="cahier1.pdf" class="card" target="_blank"><div class="card-img" style="background-image: url('cahierbleu.jpeg');"></div><div class="card-details"><div class="card-title">1840 – 1896</div></div></a>
+            <a href="cahier2.pdf" class="card" target="_blank"><div class="card-img" style="background-image: url('cahierbleu.jpeg');"></div><div class="card-details"><div class="card-title">1896 - 1945</div></div></a>
+            <a href="cahier3.pdf" class="card" target="_blank"><div class="card-img" style="background-image: url('cahierbleu.jpeg');"></div><div class="card-details"><div class="card-title">1945 - 1980</div></div></a>
+            <a href="cahier4.pdf" class="card" target="_blank"><div class="card-img" style="background-image: url('cahierbleu.jpeg');"></div><div class="card-details"><div class="card-title">1980 à nos jours</div></div></a>
+        </div>
+
+        <h2 class="row-title">Lexique</h2>
+        <div class="netflix-grid">
+            <a href="lexique%20hqc4%20%28partie%201%29.pdf" class="card" target="_blank">
+                <div class="card-img" style="background-image: url('lexique-2.jpg');"></div>
+                <div class="card-details"><div class="card-title">Pour examens 1 et 2</div></div>
+            </a>
+            <a href="lexique%20hqc4%20%28partie%202%29.pdf" class="card" target="_blank">
+                <div class="card-img" style="background-image: url('lexique-2.jpg');"></div>
+                <div class="card-details"><div class="card-title">Pour examens 3 et 4</div></div>
+            </a>
+            <a href="lexique%20hqc4%20%28partie%203%29.pdf" class="card" target="_blank">
+                <div class="card-img" style="background-image: url('lexique-2.jpg');"></div>
+                <div class="card-details"><div class="card-title">Pour examens 5 et 6</div></div>
+            </a>
+            <a href="lexique%20hqc4%20%28partie%204%29.pdf" class="card" target="_blank">
+                <div class="card-img" style="background-image: url('lexique-2.jpg');"></div>
+                <div class="card-details"><div class="card-title">Pour examens 7 et 8</div></div>
+            </a>
+        </div>
+
+        <h2 class="row-title">Schémas (cause à effet)</h2>
+        <div class="netflix-grid">
+            <a href="cause%20%C3%A0%20effet%20%28partie%201%29.pdf" class="card" target="_blank">
+                <div class="card-img" style="background-image: url('cause a effet.png');"></div>
+                <div class="card-details"><div class="card-title">Pour examens 1 et 2</div></div>
+            </a>
+            <a href="cause%20%C3%A0%20effet%20%28partie%202%29.pdf" class="card" target="_blank">
+                <div class="card-img" style="background-image: url('cause a effet.png');"></div>
+                <div class="card-details"><div class="card-title">Pour examens 3 et 4</div></div>
+            </a>
+            <a href="cause%20%C3%A0%20effet%20%28partie%203%29.pdf" class="card" target="_blank">
+                <div class="card-img" style="background-image: url('cause a effet.png');"></div>
+                <div class="card-details"><div class="card-title">Pour examens 5 et 6</div></div>
+            </a>
+            <a href="cause%20%C3%A0%20effet%20%28partie%204%29.pdf" class="card" target="_blank">
+                <div class="card-img" style="background-image: url('cause a effet.png');"></div>
+                <div class="card-details"><div class="card-title">Pour examens 7 et 8</div></div>
+            </a>
+        </div>
+
+        <h2 class="row-title">Analogies modernes</h2>
+        <div class="netflix-grid">
+            <a href="analogies%20modernes%20hqc4%20%28partie%201%29.pdf" class="card" target="_blank">
+                <div class="card-img" style="background-image: url('Réfléchir-ensemble.jpg');"></div>
+                <div class="card-details"><div class="card-title">Pour examens 1 et 2</div></div>
+            </a>
+            <a href="analogies%20modernes%20hqc4%20%28partie%202%29.pdf" class="card" target="_blank">
+                <div class="card-img" style="background-image: url('Réfléchir-ensemble.jpg');"></div>
+                <div class="card-details"><div class="card-title">Pour examens 3 et 4</div></div>
+            </a>
+            <a href="analogies%20modernes%20hqc4%20%28partie%203%29.pdf" class="card" target="_blank">
+                <div class="card-img" style="background-image: url('Réfléchir-ensemble.jpg');"></div>
+                <div class="card-details"><div class="card-title">Pour examens 5 et 6</div></div>
+            </a>
+            <a href="analogies%20modernes%20hqc4%20%28partie%204%29.pdf" class="card" target="_blank">
+                <div class="card-img" style="background-image: url('Réfléchir-ensemble.jpg');"></div>
+                <div class="card-details"><div class="card-title">Pour examens 7 et 8</div></div>
+            </a>
+        </div>
+
+        <h2 class="row-title">Capsules vidéo</h2>
+        <div class="netflix-grid">
+            <a href="https://www.youtube.com/watch?v=F5xI9feukI8" class="card" target="_blank"><div class="card-img" style="background-image: url('caplet.jpg');"></div><div class="card-details"><div class="card-title">Révision : 1840-1896</div></div></a>
+            <a href="https://www.youtube.com/watch?v=f-Sb_cg94FA&t=1s" class="card" target="_blank"><div class="card-img" style="background-image: url('caplet.jpg');"></div><div class="card-details"><div class="card-title">Révision : 1896-1945</div></div></a>
+            <a href="https://www.youtube.com/watch?v=Hf5in9NtHF4&t=137s" class="card" target="_blank"><div class="card-img" style="background-image: url('caplet.jpg');"></div><div class="card-details"><div class="card-title">Révision : 1945-1980</div></div></a>
+            <a href="https://www.youtube.com/watch?v=7OFWXcqqISQ&t=67s" class="card" target="_blank"><div class="card-img" style="background-image: url('caplet.jpg');"></div><div class="card-details"><div class="card-title">Révision : 1980+</div></div></a>
+        </div>
+
+        <h2 class="row-title">Aide-mémoire</h2>
+        <div class="netflix-grid">
+            <a href="aide-m%C3%A9moire_hqc_acte-union-confederation%281%29%20%281%29.pdf" class="card" target="_blank"><div class="card-img aide-img" style="background-image: url('aidememoire2.png');"></div><div class="card-details"><div class="card-title">Aide-mémoire 1</div></div></a>
+            <a href="aide-m%C3%A9moire_hqc_1840-1896%282%29.pdf" class="card" target="_blank"><div class="card-img aide-img" style="background-image: url('aidememoire2.png');"></div><div class="card-details"><div class="card-title">Aide-mémoire 2</div></div></a>
+            <a href="aide-memoire_hqc_1896-1945%283%29.pdf" class="card" target="_blank"><div class="card-img aide-img" style="background-image: url('aidememoire2.png');"></div><div class="card-details"><div class="card-title">Aide-mémoire 3</div></div></a>
+            <a href="aide-m%C3%A9moire_hqc_1920-1945%284%29.pdf" class="card" target="_blank"><div class="card-img aide-img" style="background-image: url('aidememoire2.png');"></div><div class="card-details"><div class="card-title">Aide-mémoire 4</div></div></a>
+            <a href="aide-m%C3%A9moire_hqc_duplessis-1944-1960%285%29.pdf" class="card" target="_blank"><div class="card-img aide-img" style="background-image: url('aidememoire2.png');"></div><div class="card-details"><div class="card-title">Aide-mémoire 5</div></div></a>
+            <a href="aide-m%C3%A9moire_hqc_revtranquille-1960-1980%286%29.pdf" class="card" target="_blank"><div class="card-img aide-img" style="background-image: url('aidememoire2.png');"></div><div class="card-details"><div class="card-title">Aide-mémoire 6</div></div></a>
+            <a href="aide-m%C3%A9moire_hqc_1980-aujoudhui%287%29.pdf" class="card" target="_blank"><div class="card-img aide-img" style="background-image: url('aidememoire2.png');"></div><div class="card-details"><div class="card-title">Aide-mémoire 7</div></div></a>
+            <a href="aide-m%C3%A9moire_hqc_choix-societe-1980-aujourdhui%288%29.pdf" class="card" target="_blank"><div class="card-img aide-img" style="background-image: url('aidememoire2.png');"></div><div class="card-details"><div class="card-title">Aide-mémoire 8</div></div></a>
+        </div>
+
+        <h2 class="row-title">Podcasts</h2>
+        <div class="netflix-grid">
+            <div class="card podcast"><div class="card-img" style="background-image: url('micro.jpg');"></div><button class="btn-lecture" type="button" aria-label="Écouter : Acte d'union"></button><div class="card-details"><div class="card-title">Acte d'union</div><div class="progression"><div class="progression-remplie"></div></div><div class="temps">0:00</div></div><audio preload="metadata"><source src="podcast1.mp3"></audio></div>
+            <div class="card podcast"><div class="card-img" style="background-image: url('micro.jpg');"></div><button class="btn-lecture" type="button" aria-label="Écouter : Industrialisation"></button><div class="card-details"><div class="card-title">Industrialisation</div><div class="progression"><div class="progression-remplie"></div></div><div class="temps">0:00</div></div><audio preload="metadata"><source src="podcast2.mp3"></audio></div>
+            <div class="card podcast"><div class="card-img" style="background-image: url('micro.jpg');"></div><button class="btn-lecture" type="button" aria-label="Écouter : Laurier & G1"></button><div class="card-details"><div class="card-title">Laurier & G1</div><div class="progression"><div class="progression-remplie"></div></div><div class="temps">0:00</div></div><audio preload="metadata"><source src="podcast3.mp3"></audio></div>
+            <div class="card podcast"><div class="card-img" style="background-image: url('micro.jpg');"></div><button class="btn-lecture" type="button" aria-label="Écouter : Entre-deux-guerres"></button><div class="card-details"><div class="card-title">Entre-deux-guerres</div><div class="progression"><div class="progression-remplie"></div></div><div class="temps">0:00</div></div><audio preload="metadata"><source src="entredeuxguerres.mp3"></audio></div>
+            <div class="card podcast"><div class="card-img" style="background-image: url('micro.jpg');"></div><button class="btn-lecture" type="button" aria-label="Écouter : Maurice Duplessis"></button><div class="card-details"><div class="card-title">Maurice Duplessis</div><div class="progression"><div class="progression-remplie"></div></div><div class="temps">0:00</div></div><audio preload="metadata"><source src="podcast5.mp3"></audio></div>
+            <div class="card podcast"><div class="card-img" style="background-image: url('micro.jpg');"></div><button class="btn-lecture" type="button" aria-label="Écouter : Rév. Tranquille"></button><div class="card-details"><div class="card-title">Rév. Tranquille</div><div class="progression"><div class="progression-remplie"></div></div><div class="temps">0:00</div></div><audio preload="metadata"><source src="podcast6.mp3"></audio></div>
+            <div class="card podcast"><div class="card-img" style="background-image: url('micro.jpg');"></div><button class="btn-lecture" type="button" aria-label="Écouter : Référendums"></button><div class="card-details"><div class="card-title">Référendums</div><div class="progression"><div class="progression-remplie"></div></div><div class="temps">0:00</div></div><audio preload="metadata"><source src="podcast7.mp3"></audio></div>
+            <div class="card podcast"><div class="card-img" style="background-image: url('micro.jpg');"></div><button class="btn-lecture" type="button" aria-label="Écouter : Québec Actuel"></button><div class="card-details"><div class="card-title">Québec Actuel</div><div class="progression"><div class="progression-remplie"></div></div><div class="temps">0:00</div></div><audio preload="metadata"><source src="podcast8.mp3"></audio></div>
+        </div>
+
+        <h2 class="row-title">Quiz de révision</h2>
+        <div class="netflix-grid">
+            <a class='card' href='quiz1.html' target='_blank'><div class="card-img" style="background-image: url('quiz.jpg');"></div><div class="card-details"><div class="card-title">Quiz 1</div></div></a>
+            <a class='card' href='quiz2.html' target='_blank'><div class="card-img" style="background-image: url('quiz.jpg');"></div><div class="card-details"><div class="card-title">Quiz 2</div></div></a>
+            <a class='card' href='quiz3.html' target='_blank'><div class="card-img" style="background-image: url('quiz.jpg');"></div><div class="card-details"><div class="card-title">Quiz 3</div></div></a>
+            <a class='card' href='quiz4.html' target='_blank'><div class="card-img" style="background-image: url('quiz.jpg');"></div><div class="card-details"><div class="card-title">Quiz 4</div></div></a>
+            <a class='card' href='quiz5.html' target='_blank'><div class="card-img" style="background-image: url('quiz.jpg');"></div><div class="card-details"><div class="card-title">Quiz 5</div></div></a>
+            <a class='card' href='quiz6.html' target='_blank'><div class="card-img" style="background-image: url('quiz.jpg');"></div><div class="card-details"><div class="card-title">Quiz 6</div></div></a>
+            <a class='card' href='quiz7.html' target='_blank'><div class="card-img" style="background-image: url('quiz.jpg');"></div><div class="card-details"><div class="card-title">Quiz 7</div></div></a>
+            <a class='card' href='quiz8.html' target='_blank'><div class="card-img" style="background-image: url('quiz.jpg');"></div><div class="card-details"><div class="card-title">Quiz 8</div></div></a>
+        </div>
+
+        <h2 class="row-title">La trame sonore</h2>
+        <div class="netflix-grid">
+            <a href="https://www.banq.qc.ca/tramesonore/" class="card" target="_blank">
+                <div class="card-img" style="background-image: url('trame.png');"></div>
+                <div class="card-details"><div class="card-title">Accéder à la Trame Sonore (BAnQ)</div></div>
+            </a>
+        </div>
+
+        <h2 class="row-title">Modération et conversion</h2>
+        <div class="netflix-grid">
+            <a href="https://docs.google.com/presentation/d/1KHlZUNr_MfomuqO8CElf-yn5lbM3YNKy6ljW1GtBxBo/present?slide=id.gcb88284a7f_0_83" class="card" target="_blank">
+                <div class="card-img" style="background-image: url('modération.webp');"></div>
+                <div class="card-details"><div class="card-title">Présentation pour les élèves</div></div>
+            </a>
+            <a href="https://www.youtube.com/watch?v=8vXbhjswzlA" class="card" target="_blank">
+                <div class="card-img" style="background-image: url('modération.webp');"></div>
+                <div class="card-details"><div class="card-title">La modération, Épreuve MEQ</div></div>
+            </a>
+            <a href="https://www.youtube.com/watch?v=Oj-8Pyih7GQ" class="card" target="_blank">
+                <div class="card-img" style="background-image: url('modération.webp');"></div>
+                <div class="card-details"><div class="card-title">L'examen du ministère - Comment est constituée ta note finale après l'examen du ministère ?</div></div>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        function updateClock() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            document.getElementById('clock').textContent = `${hours}:${minutes}:${seconds}`;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+                const EMPREINTE_ATTENDUE = "68d31642d5ee64f81c7706f66f82a8041540bd682d0318634a45614385a7a322";
+        let currentTarget = "";
+
+        function openPin(url) {
+            currentTarget = url;
+            resetInputs(); // Nettoie immédiatement les champs à l'ouverture
+            document.getElementById('pin-screen').style.display = 'flex';
+            setTimeout(() => { document.querySelectorAll('.pin-digit')[0].focus(); }, 100);
+        }
+
+        function closePin() { 
+            document.getElementById('pin-screen').style.display = 'none'; 
+            resetInputs(); 
+        }
+
+        function resetInputs() { 
+            document.querySelectorAll('.pin-digit').forEach(input => input.value = ""); 
+        }
+
+        async function verifierPin(pin) {
+            const tampon = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pin));
+            const empreinte = Array.from(new Uint8Array(tampon)).map(b => b.toString(16).padStart(2, '0')).join('');
+            if (empreinte === EMPREINTE_ATTENDUE) {
+                window.open(currentTarget, '_blank');
+                closePin();
+            } else {
+                document.getElementById('pin-box').classList.add('shake');
+                setTimeout(() => {
+                    document.getElementById('pin-box').classList.remove('shake');
+                    resetInputs();
+                    inputs[0].focus();
+                }, 500);
+            }
+        }
+
+        const inputs = document.querySelectorAll('.pin-digit');
+        inputs.forEach((input, index) => {
+            input.addEventListener('input', (e) => {
+                if (e.target.value.length === 1 && index < inputs.length - 1) { 
+                    inputs[index+1].focus(); 
+                }
+                const fullPin = Array.from(inputs).map(i => i.value).join('');
+                if (fullPin.length === inputs.length) {
+                    verifierPin(fullPin);
+                }
+            });
+            input.addEventListener('keydown', (e) => { 
+                if (e.key === "Backspace" && !e.target.value && index > 0) { 
+                    inputs[index-1].focus(); 
+                } 
+            });
+        });
+    </script>
+    <script>
+        // Barre du haut : fond plein dès qu'on défile
+        const nav = document.querySelector('nav');
+        function majNav() { nav.classList.toggle('defile', window.scrollY > 40); }
+        window.addEventListener('scroll', majNav, { passive: true });
+        majNav();
+
+        // Nombre de ressources à droite de chaque titre de section
+        document.querySelectorAll('.row-title').forEach(titre => {
+            const grille = titre.nextElementSibling;
+            if (grille && grille.classList.contains('netflix-grid')) {
+                const n = grille.querySelectorAll('.card').length;
+                const span = document.createElement('span');
+                span.className = 'compte';
+                span.textContent = n + (n > 1 ? ' ressources' : ' ressource');
+                titre.appendChild(span);
+            }
+        });
+
+        // Révélation des titres et des cartes quand ils arrivent à l'écran
+        if ('IntersectionObserver' in window) {
+            const io = new IntersectionObserver(entries => {
+                entries.forEach((e, j) => {
+                    if (e.isIntersecting) {
+                        const el = e.target;
+                        el.style.transitionDelay = (j * 70) + 'ms';
+                        el.classList.add('visible');
+                        io.unobserve(el);
+                        setTimeout(() => { el.classList.remove('a-reveler', 'visible'); el.style.transitionDelay = ''; }, 1200);
+                    }
+                });
+            }, { threshold: 0.1 });
+            document.querySelectorAll('.card, .row-title').forEach(el => { el.classList.add('a-reveler'); io.observe(el); });
+        }
+
+        // Lecteur audio des podcasts : un seul joue à la fois
+        document.querySelectorAll('.card.podcast').forEach(carte => {
+            const audio = carte.querySelector('audio');
+            const bouton = carte.querySelector('.btn-lecture');
+            const barre = carte.querySelector('.progression');
+            const remplie = carte.querySelector('.progression-remplie');
+            const temps = carte.querySelector('.temps');
+            const fmt = s => { if (!isFinite(s)) return '0:00'; s = Math.round(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+            bouton.addEventListener('click', () => {
+                if (audio.paused) {
+                    document.querySelectorAll('.card.podcast audio').forEach(a => { if (a !== audio) a.pause(); });
+                    audio.play();
+                } else { audio.pause(); }
+            });
+            audio.addEventListener('play', () => carte.classList.add('en-lecture'));
+            audio.addEventListener('pause', () => carte.classList.remove('en-lecture'));
+            audio.addEventListener('ended', () => { carte.classList.remove('en-lecture'); remplie.style.width = '0%'; });
+            audio.addEventListener('loadedmetadata', () => { temps.textContent = '0:00 / ' + fmt(audio.duration); });
+            audio.addEventListener('timeupdate', () => {
+                if (audio.duration) { remplie.style.width = (audio.currentTime / audio.duration * 100) + '%'; temps.textContent = fmt(audio.currentTime) + ' / ' + fmt(audio.duration); }
+            });
+            barre.addEventListener('click', e => {
+                if (audio.duration) { const r = barre.getBoundingClientRect(); audio.currentTime = ((e.clientX - r.left) / r.width) * audio.duration; }
+            });
+        });
+    </script>
+</body>
+</html>
